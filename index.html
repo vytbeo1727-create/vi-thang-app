@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Ví Tháng – Quản lý tài chính</title>
+<title>Quản lý chi tiêu</title>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ví Tháng">
+<meta name="apple-mobile-web-app-title" content="Quản lý chi tiêu">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -134,9 +134,9 @@ if(y<ks[0]){let m=ks[0];while(m>y){const p=pm(m);M[p]=clone(M[m]);m=p}}
 else{let m=ks[ks.length-1];while(m<y){const n=nm(m);M[n]=clone(M[m]);m=n}}}
 const outs=()=>S.exp.filter(e=>e.t!=='in');
 const ins=(a,b)=>sum(S.exp.filter(e=>e.t==='in'&&e.d>=a&&e.d<=b).map(e=>e.a));
-function chain(){let a=ym0,b=ym0,md=today;outs().forEach(e=>{const y=e.d.slice(0,7);if(y<a)a=y;if(y>b)b=y;if(e.d<md)md=e.d});
+function chain(){let a=ym0,b=ym0;outs().forEach(e=>{const y=e.d.slice(0,7);if(y<a)a=y;if(y>b)b=y});if(cm>b)b=cm;if(vm>b)b=vm;
 const r=[];let carry=0,y=a;while(y<=b){const last=new Date(+y.slice(0,4),+y.slice(5),0).getDate();
-for(let k=1;k<=4;k++){const w=y+'-'+pad((k-1)*7+1),end=y+'-'+pad(k==4?last:k*7);if(end<md)continue;
+for(let k=1;k<=4;k++){const w=y+'-'+pad((k-1)*7+1),end=y+'-'+pad(k==4?last:k*7);
 const sp=sum(outs().filter(e=>e.d>=w&&e.d<=end).map(e=>e.a)),avail=S.limit+carry;
 r.push({w,end,sp,avail,carry,out:avail-sp,idx:k,ext:k==4&&last>28});carry=avail-sp}y=nm(y)}return r}
 function carryIn(y){let c=0;chain().forEach(w=>{if(w.end<y+'-01')c=w.out});return Math.max(0,c)}
@@ -221,17 +221,18 @@ return `<h1>Thu/Chi tuần</h1><div class="card" id="wsel">${wsel()}</div>
 ${list.map(x=>entry(x.e,x.i)).join('')||'<div class="mut">Chưa có khoản thu/chi nào trong ngày này.</div>'}
 <div class="add"><input id="en" placeholder="Nội dung?"><input id="ea" inputmode="numeric" placeholder="Số tiền" oninput="fi(this)"><select id="et"><option value="out">Chi</option><option value="in">Thu</option></select><select id="ep"><option value="cash">💵 Tiền mặt</option><option value="bank">🏦 Chuyển khoản</option></select><button class="btn" onclick="addExp()">Ghi khoản thu/chi</button></div></div>`}
 
-const GOLD={price:13250000},gp=()=>S.gold.price||GOLD.price;const GOLD_API='api/gold';
+const GOLD={price:13250000,sell:13650000},gp=()=>S.gold.price||GOLD.price,gs=()=>S.gold.sell||GOLD.sell;const GOLD_API='api/gold';
 function glVals(){const gd=S.gold,q=sum(gd.lots.map(l=>l.q)),asset=q*gp(),cost=sum(gd.lots.map(l=>l.q*l.p)),pl=asset-cost;return{q,asset,cost,pl,pct:asset?pl/asset*100:0}}
 function ahero(){return `<div class="card hero"><small>Tổng tài sản</small><div class="big">${fmt(sum(S.money.map(x=>x.a))+glVals().asset)}</div></div>`}
 function gl(){const v=glVals(),sg=v.pl<0?'':'+';return `<div class="row"><b>Tài sản vàng</b><b class="tot" style="color:var(--gold)">${fmt(v.asset)}</b></div>
 <div class="row"><b>Tổng vốn</b><b>${fmt(v.cost)}</b></div>
 <div class="row"><span class="l">Vàng tích luỹ</span><b>${v.q.toLocaleString('vi-VN')} chỉ</b></div>
-<div class="row"><span class="l">Giá bán ra</span><b>${fmt(gp())}/chỉ</b></div>
+<div class="row"><span class="l">Giá mua vào</span><b>${fmt(gp())}/chỉ</b></div>
+<div class="row"><span class="l">Giá bán ra</span><b>${fmt(gs())}/chỉ</b></div>
 <div class="row"><b>Lãi/lỗ</b><b class="${v.pl<0?'neg':'pos'}">${sg}${fmt(v.pl)} (${sg}${v.pct.toFixed(1).replace('.',',')}%)</b></div>`}
 async function updGold(silent){const m=()=>g('gm');if(!silent&&m())m().textContent='Đang cập nhật giá...';
 try{const r=await fetch(GOLD_API,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!(j.buy>1e6))throw 0;
-S.gold.price=j.buy;S.gold.upd=today;save();render();if(m())m().textContent='Đã cập nhật: '+fN(j.buy)+'đ/chỉ (bảng giá Bảo Tín Mạnh Hải '+(j.updatedAt||'')+').'}
+S.gold.price=j.buy;if(j.sell>1e6)S.gold.sell=j.sell;S.gold.upd=today;save();render();if(m())m().textContent='Đã cập nhật: mua vào '+fN(j.buy)+'đ, bán ra '+fN(gs())+'đ/chỉ (bảng giá Bảo Tín Mạnh Hải '+(j.updatedAt||'')+').'}
 catch(e){if(!silent&&m())m().textContent='Chưa lấy được giá mới, đang dùng giá cũ ('+fN(gp())+'đ/chỉ).'}}
 function vAsset(){const gd=S.gold;
 return `<h1>Tài sản</h1><p class="sub">Tiền và vàng</p><div id="ah">${ahero()}</div>
