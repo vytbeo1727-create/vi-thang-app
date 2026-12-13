@@ -219,7 +219,7 @@ return `<h1>Thu/Chi tuần</h1><div class="card" id="wsel">${wsel()}</div>
 <div class="card"><div class="tdy"><span>📍 Hôm nay: <b>${TD}</b></span><button class="chip" onclick="goToday()">Về hôm nay</button></div><div id="cal">${calHTML()}</div></div>
 <div class="card"><h2>Ngày ${dm(sel)}${sel===today?' (hôm nay)':''}</h2><div class="mut" style="margin:-6px 0 6px">Chi ${fmt(o)} · Thu ${fmt(n)}. Bấm vào khoản để sửa.</div>
 ${list.map(x=>entry(x.e,x.i)).join('')||'<div class="mut">Chưa có khoản thu/chi nào trong ngày này.</div>'}
-<div class="add"><input id="en" placeholder="Nội dung?"><input id="ea" inputmode="numeric" placeholder="Số tiền" oninput="fi(this)"><select id="et"><option value="out">Chi</option><option value="in">Thu</option></select><select id="ep"><option value="cash">💵 Tiền mặt</option><option value="bank">🏦 Chuyển khoản</option></select><button class="btn" onclick="addExp()">Ghi khoản thu/chi</button></div></div>`}
+<div class="add"><input id="en" placeholder="Nội dung?"><input id="ea" inputmode="numeric" placeholder="Số tiền" oninput="fi(this)"><select id="et"><option value="out">Chi</option><option value="in">Thu</option></select><select id="ep"><option value="bank">🏦 Chuyển khoản</option><option value="cash">💵 Tiền mặt</option></select><button class="btn" onclick="addExp()">Ghi khoản thu/chi</button></div></div>`}
 
 const GOLD={price:13250000,sell:13650000},gp=()=>S.gold.price||GOLD.price,gs=()=>S.gold.sell||GOLD.sell;const GOLD_API='api/gold';
 function glVals(){const gd=S.gold,q=sum(gd.lots.map(l=>l.q)),asset=q*gp(),cost=sum(gd.lots.map(l=>l.q*l.p)),pl=asset-cost;return{q,asset,cost,pl,pct:asset?pl/asset*100:0}}
