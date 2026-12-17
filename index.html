@@ -184,14 +184,17 @@ ${c.ph?`<div class="row"><span class="l">Thu nhập phát sinh<div class="mut">T
 <div class="card"><div class="hd"><h2>📌 Chi phí cố định</h2><button class="plus" aria-label="Thêm mục" onclick="addItem('m.fixed')">+</button></div>${items('m.fixed')}</div>
 <div class="card"><h2>💾 Sao lưu dữ liệu</h2><div class="row" style="border:0"><button class="btn" onclick="exportData()">Xuất file sao lưu</button><label class="btn b2" style="cursor:pointer">Khôi phục<input type="file" accept=".json,application/json" hidden onchange="importData(this)"></label></div><div class="note" id="bk">Dữ liệu lưu trên máy của bạn. Nên xuất file sao lưu định kỳ, nhất là trước khi đổi điện thoại.</div></div>`}
 
-function stat(){const w=wInfo(cm,selW),lbl={grn:'An toàn',yel:'Cận nguy hiểm',red:'Vượt mức!'}[w.cls],wi=ins(w.w,w.end),st=today<w.w?'Chưa bắt đầu':today>w.end?'Đã kết thúc':'Đang diễn ra';
-return `<p class="sub">Tuần ${w.idx} · ${dm(w.w)} → ${dm(w.end)}${w.ext?' (kéo dài đến cuối tháng)':''} · ${st}</p>
-<div class="card ${w.cls}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${lbl}</span><span class="mut">${Math.round(w.pct*100)}%</span></div>
+function monthBar(){const w1=wInfo(cm,1),A=S.limit*4+w1.carry,sp=sum(outs().filter(e=>e.d.startsWith(cm)).map(e=>e.a)),pct=A>0?sp/A:(sp>0?2:0),cls=pct>1?'red':pct>0.8?'yel':'grn';
+return `<div class="card ${cls}"><div style="display:flex;justify-content:space-between;align-items:center"><b>Tổng chi tháng ${+cm.slice(5)}</b><span class="mut">${Math.round(pct*100)}%</span></div>
+<div class="bar"><i style="width:${Math.min(100,pct*100)}%"></i></div>
+<div class="tot">${fmt(sp)} <span class="mut" style="font-size:14px;font-weight:400">/ ${fmt(A)}</span></div>
+<div class="mut">${A-sp>=0?'Còn được tiêu '+fmt(A-sp)+' đến cuối tháng':'Đã vượt '+fmt(sp-A)+' so với hạn mức tháng'}</div></div>`}
+function stat(){const w=wInfo(cm,selW),lbl={grn:'An toàn',yel:'Cận nguy hiểm',red:'Vượt mức!'}[w.cls],wi=ins(w.w,w.end);
+return `<div class="card ${w.cls}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${lbl}</span><span class="mut">${Math.round(w.pct*100)}%</span></div>
 <div class="bar"><i style="width:${Math.min(100,w.pct*100)}%"></i></div>
 <div class="tot">${fmt(w.sp)} <span class="mut" style="font-size:14px;font-weight:400">/ ${fmt(w.avail)}</span></div>
 <div class="mut">${w.avail-w.sp>=0?'Còn được tiêu '+fmt(w.avail-w.sp):'Đã vượt '+fmt(w.sp-w.avail)}</div>
-<div class="note">Hạn mức tuần ${fmt(S.limit)} ${w.carry>=0?'+ dư tuần trước ':'− âm tuần trước '}${fmt(Math.abs(w.carry))}. Hết ${dm(w.end)} sang tuần mới: reset về mức gốc, cộng/trừ phần chênh.</div>
-<div class="row" style="margin-top:8px"><span class="l">Thu phát sinh tuần này</span><b class="pos">+ ${fmt(wi)}</b></div></div>`}
+<div class="row" style="margin-top:8px"><span class="l">Thu phát sinh tuần này</span><b class="pos">+ ${fmt(wi)}</b></div></div>`+monthBar()}
 function wsel(){const chips=[1,2,3,4].map(k=>{const w=wInfo(cm,k);return `<button class="chip ${w.cls}${k===selW?' on':''}" onclick="pw(${k})"><b>Tuần ${k}</b><span><i></i>${dd(w.w)}–${dd(w.end)}</span></button>`}).join('');
 return `<div class="cm"><button aria-label="Tháng trước" onclick="gm(-1)">‹</button><b>Tháng ${+cm.slice(5)}/${cm.slice(0,4)}</b><button aria-label="Tháng sau" onclick="gm(1)">›</button></div><div class="wrow">${chips}</div>`}
 function gm(n){cm=n>0?nm(cm):pm(cm);selW=cm===ym0?weekIdx(today):1;sel=cm===ym0?today:cm+'-01';eid=null;render()}
